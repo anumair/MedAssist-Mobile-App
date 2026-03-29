@@ -34,7 +34,7 @@ import com.google.android.gms.location.Priority;
 
 import java.util.ArrayList;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements MedicineAdapter.OnMedicineTakenListener {
 
     Button btnAddMedicine;
     ListView listMedicines;
@@ -44,8 +44,8 @@ public class MainActivity extends AppCompatActivity {
     android.widget.ImageView ivDropdownArrow;
     android.widget.FrameLayout fragmentContainer;
 
-    ArrayAdapter<String> adapter;
-    ArrayList<String> medicineList = new ArrayList<>();
+    MedicineAdapter adapter;
+    ArrayList<Medicine> medicineList = new ArrayList<>();
 
     FusedLocationProviderClient fusedLocationClient;
     boolean isFragmentVisible = false;
@@ -85,8 +85,7 @@ public class MainActivity extends AppCompatActivity {
             ivDropdownArrow       = findViewById(R.id.ivDropdownArrow);
             fragmentContainer     = findViewById(R.id.fragmentContainer);
 
-            adapter = new ArrayAdapter<>(this,
-                    android.R.layout.simple_list_item_1, medicineList);
+            adapter = new MedicineAdapter(this, medicineList, this);
             listMedicines.setAdapter(adapter);
 
             btnAddMedicine.setOnClickListener(v ->
@@ -114,6 +113,9 @@ public class MainActivity extends AppCompatActivity {
         
         if (itemId == R.id.menu_settings) {
             startActivity(new Intent(this, SettingsActivity.class));
+            return true;
+        } else if (itemId == R.id.menu_intake_history) {
+            startActivity(new Intent(this, IntakeHistoryActivity.class));
             return true;
         } else if (itemId == R.id.menu_out_of_stock) {
             findNearbyMedicalStores();
@@ -164,13 +166,13 @@ public class MainActivity extends AppCompatActivity {
                 if (cursor.getCount() > 0) {
                     while (cursor.moveToNext()) {
                         try {
-                            // Get column indices once
+                            // Get column indices
+                            int idColIndex = cursor.getColumnIndex(MedicineContract.MedicineEntry._ID);
                             int nameColIndex = cursor.getColumnIndex(MedicineContract.MedicineEntry.COLUMN_NAME);
                             int dosageColIndex = cursor.getColumnIndex(MedicineContract.MedicineEntry.COLUMN_DOSAGE);
 
-                            Log.d("MainActivity", "Column indices - name: " + nameColIndex + ", dosage: " + dosageColIndex);
-
-                            // Check if columns exist and handle nulls
+                            // Get values
+                            long id = (idColIndex >= 0) ? cursor.getLong(idColIndex) : -1;
                             String name = (nameColIndex >= 0 && !cursor.isNull(nameColIndex)) 
                                     ? cursor.getString(nameColIndex) 
                                     : "Unknown";
@@ -179,8 +181,11 @@ public class MainActivity extends AppCompatActivity {
                                     ? cursor.getString(dosageColIndex) 
                                     : "Not specified";
 
-                            Log.d("MainActivity", "Added medicine: " + name + " - " + dosage);
-                            medicineList.add(name + "  |  Dosage: " + dosage);
+                            // Fetch reminder time for this medicine
+                            String reminderTime = getReminderTimeForMedicine(id);
+
+                            Log.d("MainActivity", "Added medicine: " + name + " - " + dosage + " - Time: " + reminderTime + " (ID: " + id + ")");
+                            medicineList.add(new Medicine(id, name, dosage, reminderTime));
                             
                         } catch (Exception e) {
                             Log.e("MainActivity", "Error loading medicine row: " + e.getMessage());
@@ -212,6 +217,41 @@ public class MainActivity extends AppCompatActivity {
         }
         
         Log.d("MainActivity", "=== loadMedicines() COMPLETE ===");
+    }
+
+    // ---------------- Get Reminder Time for Medicine ----------------
+    private String getReminderTimeForMedicine(long medicineId) {
+        String reminderTime = "No reminder set";
+        
+        try {
+            String[] projection = {MedicineContract.ReminderEntry.COLUMN_REMINDER_TIME};
+            Cursor cursor = getContentResolver().query(
+                    MedicineContract.ReminderEntry.CONTENT_URI,
+                    projection,
+                    MedicineContract.ReminderEntry.COLUMN_MEDICINE_ID + "=?",
+                    new String[]{String.valueOf(medicineId)},
+                    null
+            );
+
+            if (cursor != null && cursor.moveToFirst()) {
+                int timeColIndex = cursor.getColumnIndex(MedicineContract.ReminderEntry.COLUMN_REMINDER_TIME);
+                if (timeColIndex >= 0 && !cursor.isNull(timeColIndex)) {
+                    reminderTime = cursor.getString(timeColIndex);
+                }
+                cursor.close();
+            }
+        } catch (Exception e) {
+            Log.e("MainActivity", "Error fetching reminder time: " + e.getMessage());
+        }
+
+        return reminderTime;
+    }
+
+    // ---------------- OnMedicineTakenListener ----------------
+    @Override
+    public void onMedicineTaken(Medicine medicine) {
+        Log.d("MainActivity", "Medicine taken callback: " + medicine.getName());
+        // You can add additional logic here if needed
     }
 
     // ---------------- Toggle Remove Medicine Fragment ----------------

@@ -81,6 +81,10 @@
         <!-- Settings Screen -->
         <activity android:name=".SettingsActivity"/>
 
+        <!-- Intake History Screen -->
+        <activity android:name=".IntakeHistoryActivity"
+            android:parentActivityName=".MainActivity"/>
+
     </application>
 
 </manifest>

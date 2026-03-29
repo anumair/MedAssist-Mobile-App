@@ -21,6 +21,9 @@ public class MedicineProvider extends ContentProvider {
     private static final int REMINDERS = 300;
     private static final int REMINDER_ID = 301;
 
+    private static final int INTAKE_HISTORY = 400;
+    private static final int INTAKE_HISTORY_ID = 401;
+
     private static final UriMatcher uriMatcher =
             new UriMatcher(UriMatcher.NO_MATCH);
 
@@ -55,6 +58,19 @@ public class MedicineProvider extends ContentProvider {
                 MedicineContract.AUTHORITY,
                 "reminders/#",
                 REMINDER_ID
+        );
+
+        // INTAKE_HISTORY URI
+        uriMatcher.addURI(
+                MedicineContract.AUTHORITY,
+                "intake_history",
+                INTAKE_HISTORY
+        );
+
+        uriMatcher.addURI(
+                MedicineContract.AUTHORITY,
+                "intake_history/#",
+                INTAKE_HISTORY_ID
         );
     }
 
@@ -94,6 +110,15 @@ public class MedicineProvider extends ContentProvider {
             case REMINDERS:
                 id = db.insert(
                         MedicineContract.ReminderEntry.TABLE_NAME,
+                        null,
+                        values
+                );
+                break;
+
+            // INTAKE_HISTORY INSERT
+            case INTAKE_HISTORY:
+                id = db.insert(
+                        MedicineContract.IntakeHistoryEntry.TABLE_NAME,
                         null,
                         values
                 );
@@ -176,6 +201,19 @@ public class MedicineProvider extends ContentProvider {
                 );
                 break;
 
+            // INTAKE_HISTORY QUERY
+            case INTAKE_HISTORY:
+                cursor = db.query(
+                        MedicineContract.IntakeHistoryEntry.TABLE_NAME,
+                        projection,
+                        selection,
+                        selectionArgs,
+                        null,
+                        null,
+                        sortOrder
+                );
+                break;
+
             default:
                 throw new IllegalArgumentException("Unknown URI");
         }
@@ -218,6 +256,13 @@ public class MedicineProvider extends ContentProvider {
                         selectionArgs
                 );
 
+            case INTAKE_HISTORY:
+                return db.delete(
+                        MedicineContract.IntakeHistoryEntry.TABLE_NAME,
+                        selection,
+                        selectionArgs
+                );
+
             default:
                 throw new IllegalArgumentException("Invalid URI for delete");
         }
@@ -255,6 +300,15 @@ public class MedicineProvider extends ContentProvider {
             case REMINDERS:
                 return db.update(
                         MedicineContract.ReminderEntry.TABLE_NAME,
+                        values,
+                        selection,
+                        selectionArgs
+                );
+
+            // INTAKE_HISTORY UPDATE
+            case INTAKE_HISTORY:
+                return db.update(
+                        MedicineContract.IntakeHistoryEntry.TABLE_NAME,
                         values,
                         selection,
                         selectionArgs

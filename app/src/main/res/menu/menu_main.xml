@@ -8,6 +8,11 @@
         app:showAsAction="never"/>
     
     <item
+        android:id="@+id/menu_intake_history"
+        android:title="📋 Intake History"
+        app:showAsAction="never"/>
+    
+    <item
         android:id="@+id/menu_out_of_stock"
         android:title="💊 Medicine Out of Stock"
         app:showAsAction="never"/>
