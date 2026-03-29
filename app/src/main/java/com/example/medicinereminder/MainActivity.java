@@ -85,7 +85,10 @@ public class MainActivity extends AppCompatActivity implements MedicineAdapter.O
             ivDropdownArrow       = findViewById(R.id.ivDropdownArrow);
             fragmentContainer     = findViewById(R.id.fragmentContainer);
 
-            adapter = new MedicineAdapter(this, medicineList, this);
+            long userId = getSharedPreferences("Settings", MODE_PRIVATE)
+                    .getLong("user_id", -1);
+
+            adapter = new MedicineAdapter(this, medicineList, this, userId);
             listMedicines.setAdapter(adapter);
 
             btnAddMedicine.setOnClickListener(v ->
@@ -224,12 +227,16 @@ public class MainActivity extends AppCompatActivity implements MedicineAdapter.O
         String reminderTime = "No reminder set";
         
         try {
+            long userId = getSharedPreferences("Settings", MODE_PRIVATE)
+                    .getLong("user_id", -1);
+                    
             String[] projection = {MedicineContract.ReminderEntry.COLUMN_REMINDER_TIME};
             Cursor cursor = getContentResolver().query(
                     MedicineContract.ReminderEntry.CONTENT_URI,
                     projection,
-                    MedicineContract.ReminderEntry.COLUMN_MEDICINE_ID + "=?",
-                    new String[]{String.valueOf(medicineId)},
+                    MedicineContract.ReminderEntry.COLUMN_MEDICINE_ID + "=? AND " +
+                    MedicineContract.ReminderEntry.COLUMN_USER_ID + "=?",
+                    new String[]{String.valueOf(medicineId), String.valueOf(userId)},
                     null
             );
 

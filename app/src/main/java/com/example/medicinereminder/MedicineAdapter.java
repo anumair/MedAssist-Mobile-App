@@ -24,16 +24,18 @@ public class MedicineAdapter extends ArrayAdapter<Medicine> {
     private Context context;
     private List<Medicine> medicines;
     private OnMedicineTakenListener listener;
+    private long userId;
 
     public interface OnMedicineTakenListener {
         void onMedicineTaken(Medicine medicine);
     }
 
-    public MedicineAdapter(@NonNull Context context, @NonNull List<Medicine> medicines, OnMedicineTakenListener listener) {
+    public MedicineAdapter(@NonNull Context context, @NonNull List<Medicine> medicines, OnMedicineTakenListener listener, long userId) {
         super(context, 0, medicines);
         this.context = context;
         this.medicines = medicines;
         this.listener = listener;
+        this.userId = userId;
     }
 
     @NonNull
@@ -80,6 +82,7 @@ public class MedicineAdapter extends ArrayAdapter<Medicine> {
     private void recordIntakeHistory(Medicine medicine) {
         try {
             ContentValues values = new ContentValues();
+            values.put(MedicineContract.IntakeHistoryEntry.COLUMN_USER_ID, userId);
             values.put(MedicineContract.IntakeHistoryEntry.COLUMN_MEDICINE_ID, medicine.getId());
             
             // Current timestamp
@@ -92,7 +95,7 @@ public class MedicineAdapter extends ArrayAdapter<Medicine> {
                     values
             );
 
-            Log.d("MedicineAdapter", "✅ Intake recorded for medicine ID: " + medicine.getId() + " at " + currentTime);
+            Log.d("MedicineAdapter", "✅ Intake recorded for user " + userId + ", medicine ID: " + medicine.getId() + " at " + currentTime);
             Toast.makeText(context, "✓ " + medicine.getName() + " marked as taken", Toast.LENGTH_SHORT).show();
 
         } catch (Exception e) {

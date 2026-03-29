@@ -9,7 +9,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // Database name
     private static final String DATABASE_NAME = "medicine_reminder.db";
 
-    private static final int DATABASE_VERSION = 5;
+    private static final int DATABASE_VERSION = 7;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -59,6 +59,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(
             "CREATE TABLE reminders (" +
                 "_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "user_id INTEGER NOT NULL, " +
                 "medicine_id INTEGER NOT NULL, " +
                 "firebase_doc_id TEXT, " +
                 "reminder_time TEXT NOT NULL, " +
@@ -66,6 +67,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "is_active INTEGER DEFAULT 1, " +
                 "is_synced INTEGER DEFAULT 0, " +
                 "created_at TEXT, " +
+                "FOREIGN KEY(user_id) REFERENCES users(_id) ON DELETE CASCADE, " +
                 "FOREIGN KEY(medicine_id) REFERENCES medicines(_id) ON DELETE CASCADE" +
             ");"
         );
@@ -74,12 +76,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(
             "CREATE TABLE intake_history (" +
                 "_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "user_id INTEGER NOT NULL, " +
                 "medicine_id INTEGER NOT NULL, " +
                 "firebase_doc_id TEXT, " +
                 "taken_time TEXT NOT NULL, " +
                 "status TEXT DEFAULT 'taken', " +
                 "is_synced INTEGER DEFAULT 0, " +
                 "created_at TEXT, " +
+                "FOREIGN KEY(user_id) REFERENCES users(_id) ON DELETE CASCADE, " +
                 "FOREIGN KEY(medicine_id) REFERENCES medicines(_id) ON DELETE CASCADE" +
             ");"
         );
@@ -99,7 +103,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         // Create indexes for faster queries
         db.execSQL("CREATE INDEX idx_user_medicines ON medicines(user_id)");
         db.execSQL("CREATE INDEX idx_medicine_reminders ON reminders(medicine_id)");
+        db.execSQL("CREATE INDEX idx_user_reminders ON reminders(user_id)");
         db.execSQL("CREATE INDEX idx_medicine_history ON intake_history(medicine_id)");
+        db.execSQL("CREATE INDEX idx_user_history ON intake_history(user_id)");
         db.execSQL("CREATE INDEX idx_not_synced_medicines ON medicines(is_synced)");
     }
 
@@ -188,6 +194,38 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             // Create indexes
             try {
                 db.execSQL("CREATE INDEX idx_not_synced_medicines ON medicines(is_synced)");
+            } catch (Exception e) {
+                // Index may already exist
+            }
+        }
+        
+        if (oldVersion < 6) {
+            // Add user_id to intake_history for better security
+            try {
+                db.execSQL("ALTER TABLE intake_history ADD COLUMN user_id INTEGER");
+            } catch (Exception e) {
+                // Column may already exist
+            }
+            
+            // Create index for faster user-based queries
+            try {
+                db.execSQL("CREATE INDEX idx_user_history ON intake_history(user_id)");
+            } catch (Exception e) {
+                // Index may already exist
+            }
+        }
+        
+        if (oldVersion < 7) {
+            // Add user_id to reminders for better security
+            try {
+                db.execSQL("ALTER TABLE reminders ADD COLUMN user_id INTEGER");
+            } catch (Exception e) {
+                // Column may already exist
+            }
+            
+            // Create index for faster user-based queries
+            try {
+                db.execSQL("CREATE INDEX idx_user_reminders ON reminders(user_id)");
             } catch (Exception e) {
                 // Index may already exist
             }

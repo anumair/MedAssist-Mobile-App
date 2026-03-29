@@ -222,13 +222,14 @@ public class AddMedicineActivity extends AppCompatActivity {
                     (selectedMinute < 10 ? "0" + selectedMinute : selectedMinute);
 
             ContentValues reminderValues = new ContentValues();
+            reminderValues.put(MedicineContract.ReminderEntry.COLUMN_USER_ID, userId);
             reminderValues.put(MedicineContract.ReminderEntry.COLUMN_MEDICINE_ID, medicineId);
             reminderValues.put(MedicineContract.ReminderEntry.COLUMN_REMINDER_TIME, reminderTime);
             reminderValues.put(MedicineContract.ReminderEntry.COLUMN_REPEAT_TYPE, "daily");
             reminderValues.put(MedicineContract.ReminderEntry.COLUMN_IS_ACTIVE, 1);
 
             getContentResolver().insert(MedicineContract.ReminderEntry.CONTENT_URI, reminderValues);
-            Log.d(TAG, "Reminder saved for medicine ID: " + medicineId);
+            Log.d(TAG, "Reminder saved for userId: " + userId + ", medicine ID: " + medicineId);
 
             // Sync to Firebase if available
             if (syncManager != null) {

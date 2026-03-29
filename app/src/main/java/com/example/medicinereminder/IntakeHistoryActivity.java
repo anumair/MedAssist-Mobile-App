@@ -65,20 +65,20 @@ public class IntakeHistoryActivity extends AppCompatActivity {
 
             Log.d("IntakeHistoryActivity", "Loading intake history for userId: " + userId);
 
-            // Query to get intake history with medicine names
-            // We need to join intake_history with medicines table
-            String query = "SELECT ih._id, ih.medicine_id, m.name, ih.taken_time, ih.status " +
-                          "FROM intake_history ih " +
-                          "INNER JOIN medicines m ON ih.medicine_id = m._id " +
-                          "WHERE m.user_id = ? " +
-                          "ORDER BY ih.taken_time DESC";
+            // Query intake_history filtered by user_id
+            String[] projection = {
+                    MedicineContract.IntakeHistoryEntry._ID,
+                    MedicineContract.IntakeHistoryEntry.COLUMN_MEDICINE_ID,
+                    MedicineContract.IntakeHistoryEntry.COLUMN_TAKEN_TIME,
+                    MedicineContract.IntakeHistoryEntry.COLUMN_STATUS
+            };
 
             Cursor cursor = getContentResolver().query(
                     MedicineContract.IntakeHistoryEntry.CONTENT_URI,
-                    null,
-                    "medicine_id IN (SELECT _id FROM medicines WHERE user_id = ?)",
+                    projection,
+                    MedicineContract.IntakeHistoryEntry.COLUMN_USER_ID + "=?",
                     new String[]{String.valueOf(userId)},
-                    "taken_time DESC"
+                    MedicineContract.IntakeHistoryEntry.COLUMN_TAKEN_TIME + " DESC"
             );
 
             historyList.clear();

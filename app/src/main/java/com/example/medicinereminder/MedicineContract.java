@@ -51,6 +51,7 @@ public final class MedicineContract {
         public static final Uri CONTENT_URI =
                 Uri.withAppendedPath(BASE_CONTENT_URI, "reminders");
 
+        public static final String COLUMN_USER_ID = "user_id";
         public static final String COLUMN_MEDICINE_ID = "medicine_id";
         public static final String COLUMN_REMINDER_TIME = "reminder_time";
         public static final String COLUMN_REPEAT_TYPE = "repeat_type";
@@ -69,6 +70,7 @@ public final class MedicineContract {
         public static final Uri CONTENT_URI =
                 Uri.withAppendedPath(BASE_CONTENT_URI, "intake_history");
 
+        public static final String COLUMN_USER_ID = "user_id";
         public static final String COLUMN_MEDICINE_ID = "medicine_id";
         public static final String COLUMN_TAKEN_TIME = "taken_time";
         public static final String COLUMN_STATUS = "status";
