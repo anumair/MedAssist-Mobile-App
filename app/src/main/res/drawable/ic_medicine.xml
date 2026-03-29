@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Medicine cross / pill icon -->
+    <!-- Pill body left half -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M7,6 A5,5 0 0 0 7,18 L12,18 L12,6 Z"/>
+    <!-- Pill body right half -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,6 L12,18 A5,5 0 0 0 12,6 Z"/>
+    <!-- Pill outline -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#B71C1C"
+        android:strokeWidth="0.8"
+        android:pathData="M7,6 A5,5 0 0 1 17,6 L17,18 A5,5 0 0 1 7,18 Z"/>
+    <!-- Cross symbol on right half -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M13.5,10.5 L15,10.5 L15,11.5 L13.5,11.5 L13.5,13 L12.5,13 L12.5,11.5 L11,11.5 L11,10.5 L12.5,10.5 L12.5,9 L13.5,9 Z"/>
+
+</vector>

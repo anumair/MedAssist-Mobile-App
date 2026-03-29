@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "248831075187",
+    "project_id": "medicine-reminder-e320e",
+    "storage_bucket": "medicine-reminder-e320e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:248831075187:android:7f7c2219e99d144a835b06",
+        "android_client_info": {
+          "package_name": "com.example.medicinereminder"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBDhXQBIyFQBHP6Nw62f4kv4K5pQO25KY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
