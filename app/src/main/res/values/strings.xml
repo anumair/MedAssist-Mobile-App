@@ -1,3 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Medicine Reminder</string>
+    <string name="app_name">MyApp</string>
+    <string name="time_09_30">09:30</string>
+    <string name="medassist">MedAssist</string>
+    <string name="welcome_to_medassist_">Welcome to MedAssist!</string>
+    <string name="get_started">Get Started</string>
+    <string name="worry_less__live_healthier__">Worry less..Live healthier..</string>
 </resources>

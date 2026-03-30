@@ -23,16 +23,26 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Intake History"
+            android:text="Today's Intake"
             android:textSize="24sp"
             android:textStyle="bold"
+            android:layout_marginBottom="8dp"/>
+
+        <!-- Today's Date and Day -->
+        <TextView
+            android:id="@+id/tvTodayDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Monday, March 30, 2026"
+            android:textSize="16sp"
+            android:textColor="#666666"
             android:layout_marginBottom="20dp"/>
 
         <TextView
             android:id="@+id/tvEmptyHistory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="No intake history recorded yet"
+            android:text="No medicines taken today"
             android:textSize="16sp"
             android:gravity="center"
             android:padding="20dp"

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#E8FFFFFF">
+
+    <!-- Frame: Opening (375x812) -->
+
+    <!-- GROUP: Background -->
+    <View
+        android:id="@+id/background"
+        android:layout_width="573dp"
+        android:layout_height="984dp"
+        android:layout_marginStart="-111dp"
+        android:layout_marginTop="-84dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- RECTANGLE: Rectangle 1 -->
+    <LinearLayout
+        android:id="@+id/rectangle_1"
+        android:layout_width="141dp"
+        android:layout_height="6dp"
+        android:layout_marginStart="117dp"
+        android:layout_marginTop="777dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:background="@drawable/bg_rounded_opening" />
+
+    <!-- GROUP: Group 56 -->
+    <View
+        android:id="@+id/group_56"
+        android:layout_width="314dp"
+        android:layout_height="21dp"
+        android:layout_marginStart="31dp"
+        android:layout_marginTop="20dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- GROUP: LOGO -->
+    <View
+        android:id="@+id/logo"
+        android:layout_width="276dp"
+        android:layout_height="128dp"
+        android:layout_marginStart="50dp"
+        android:layout_marginTop="268dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- TEXT: MedAssist -->
+    <TextView
+        android:id="@+id/medassist"
+        android:text="MedAssist"
+        android:textSize="40sp"
+        android:textColor="#FF5D65B0"
+        android:gravity="start"
+        android:fontFamily="Roboto"
+        android:layout_width="190dp"
+        android:layout_height="47dp"
+        android:layout_marginStart="92dp"
+        android:layout_marginTop="184dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- TEXT: Welcome to MedAssist! -->
+    <TextView
+        android:id="@+id/welcome_to_medassist_"
+        android:text="Welcome to MedAssist!"
+        android:textSize="24sp"
+        android:textColor="#B2000000"
+        android:gravity="center_horizontal"
+        android:textStyle="bold"
+        android:fontFamily="Poppins"
+        android:layout_width="329dp"
+        android:layout_height="55dp"
+        android:layout_marginStart="23dp"
+        android:layout_marginTop="488dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- GROUP: Group 71 -->
+    <View
+        android:id="@+id/group_71"
+        android:layout_width="266dp"
+        android:layout_height="74dp"
+        android:layout_marginStart="55dp"
+        android:layout_marginTop="548dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- TEXT: Worry less..Live healthier.. -->
+    <TextView
+        android:id="@+id/worry_less__live_healthier__"
+        android:text="Worry less..Live healthier.."
+        android:textSize="16sp"
+        android:textColor="#4D000000"
+        android:gravity="start"
+        android:textStyle="bold"
+        android:fontFamily="Poppins"
+        android:layout_width="236dp"
+        android:layout_height="19dp"
+        android:layout_marginStart="69dp"
+        android:layout_marginTop="231dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

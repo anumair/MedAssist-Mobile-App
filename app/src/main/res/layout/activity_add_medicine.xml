@@ -34,19 +34,106 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"/>
 
-    <Button
-        android:id="@+id/btnSelectTime"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Select Time"
-        android:layout_marginTop="20dp"/>
-
     <TextView
-        android:id="@+id/tvSelectedTime"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="No time selected"
-        android:layout_marginTop="10dp"/>
+        android:text="Set Reminder Times (up to 3)"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="10dp"/>
+
+    <!-- Reminder 1 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Morning :"
+            android:textSize="14sp"
+            android:layout_marginEnd="10dp"/>
+
+        <Button
+            android:id="@+id/btnSelectTime1"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="Select Time 1"/>
+
+        <TextView
+            android:id="@+id/tvSelectedTime1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Not set"
+            android:layout_marginStart="10dp"
+            android:textSize="14sp"/>
+    </LinearLayout>
+
+    <!-- Reminder 2 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="10dp">
+        
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Afternoon:"
+            android:textSize="14sp"
+            android:layout_marginEnd="10dp"/>
+
+        <Button
+            android:id="@+id/btnSelectTime2"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="Select Time 2"/>
+
+        <TextView
+            android:id="@+id/tvSelectedTime2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Not set"
+            android:layout_marginStart="10dp"
+            android:textSize="14sp"/>
+    </LinearLayout>
+
+    <!-- Reminder 3 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="10dp">
+        
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Night :"
+            android:textSize="14sp"
+            android:layout_marginEnd="10dp"/>
+
+        <Button
+            android:id="@+id/btnSelectTime3"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="Select Time 3"/>
+
+        <TextView
+            android:id="@+id/tvSelectedTime3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Not set"
+            android:layout_marginStart="10dp"
+            android:textSize="14sp"/>
+    </LinearLayout>
 
     <Button
         android:id="@+id/btnSave"

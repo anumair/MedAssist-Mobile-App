@@ -42,11 +42,13 @@ public class AddMedicineActivity extends AppCompatActivity {
     
     EditText etMedicineName;
     Spinner spinnerDosage;
-    Button btnScanMedicine, btnSelectTime, btnSave;
-    TextView tvSelectedTime;
+    Button btnScanMedicine, btnSelectTime1, btnSelectTime2, btnSelectTime3, btnSave;
+    TextView tvSelectedTime1, tvSelectedTime2, tvSelectedTime3;
 
-    int selectedHour = -1;
-    int selectedMinute = -1;
+    // Store up to 3 reminder times
+    int selectedHour1 = -1, selectedMinute1 = -1;
+    int selectedHour2 = -1, selectedMinute2 = -1;
+    int selectedHour3 = -1, selectedMinute3 = -1;
 
     Uri photoUri;
     private SyncManager syncManager;
@@ -76,14 +78,20 @@ public class AddMedicineActivity extends AppCompatActivity {
         etMedicineName   = findViewById(R.id.etMedicineName);
         spinnerDosage    = findViewById(R.id.spinnerDosage);
         btnScanMedicine  = findViewById(R.id.btnScanMedicine);
-        btnSelectTime    = findViewById(R.id.btnSelectTime);
+        btnSelectTime1   = findViewById(R.id.btnSelectTime1);
+        btnSelectTime2   = findViewById(R.id.btnSelectTime2);
+        btnSelectTime3   = findViewById(R.id.btnSelectTime3);
         btnSave          = findViewById(R.id.btnSave);
-        tvSelectedTime   = findViewById(R.id.tvSelectedTime);
+        tvSelectedTime1  = findViewById(R.id.tvSelectedTime1);
+        tvSelectedTime2  = findViewById(R.id.tvSelectedTime2);
+        tvSelectedTime3  = findViewById(R.id.tvSelectedTime3);
 
         setupDosageSpinner();
 
         btnScanMedicine.setOnClickListener(v -> openCamera());
-        btnSelectTime.setOnClickListener(v -> showTimePicker());
+        btnSelectTime1.setOnClickListener(v -> showTimePicker(1));
+        btnSelectTime2.setOnClickListener(v -> showTimePicker(2));
+        btnSelectTime3.setOnClickListener(v -> showTimePicker(3));
         btnSave.setOnClickListener(v -> saveMedicine());
     }
 
@@ -163,12 +171,28 @@ public class AddMedicineActivity extends AppCompatActivity {
         }
     }
 
-    private void showTimePicker() {
+    private void showTimePicker(int reminderNumber) {
         Calendar calendar = Calendar.getInstance();
         new TimePickerDialog(this, (view, h, m) -> {
-            selectedHour = h;
-            selectedMinute = m;
-            tvSelectedTime.setText("Selected Time: " + h + ":" + (m < 10 ? "0" + m : m));
+            String timeText = h + ":" + (m < 10 ? "0" + m : m);
+            
+            switch (reminderNumber) {
+                case 1:
+                    selectedHour1 = h;
+                    selectedMinute1 = m;
+                    tvSelectedTime1.setText(timeText);
+                    break;
+                case 2:
+                    selectedHour2 = h;
+                    selectedMinute2 = m;
+                    tvSelectedTime2.setText(timeText);
+                    break;
+                case 3:
+                    selectedHour3 = h;
+                    selectedMinute3 = m;
+                    tvSelectedTime3.setText(timeText);
+                    break;
+            }
         }, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), true).show();
     }
 
@@ -184,8 +208,10 @@ public class AddMedicineActivity extends AppCompatActivity {
             Toast.makeText(this, "Select dosage", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (selectedHour == -1) {
-            Toast.makeText(this, "Select time", Toast.LENGTH_SHORT).show();
+        
+        // Check if at least one reminder is set
+        if (selectedHour1 == -1 && selectedHour2 == -1 && selectedHour3 == -1) {
+            Toast.makeText(this, "Set at least one reminder time", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -201,6 +227,7 @@ public class AddMedicineActivity extends AppCompatActivity {
 
             Log.d(TAG, "Saving medicine for userId: " + userId);
 
+            // Save medicine
             ContentValues values = new ContentValues();
             values.put(MedicineContract.MedicineEntry.COLUMN_USER_ID, userId);
             values.put(MedicineContract.MedicineEntry.COLUMN_NAME, name);
@@ -218,24 +245,45 @@ public class AddMedicineActivity extends AppCompatActivity {
             long medicineId = ContentUris.parseId(medicineUri);
             Log.d(TAG, "Medicine saved with ID: " + medicineId);
 
-            String reminderTime = selectedHour + ":" +
-                    (selectedMinute < 10 ? "0" + selectedMinute : selectedMinute);
+            // Create reminder times list
+            ArrayList<ReminderTime> reminderTimes = new ArrayList<>();
+            if (selectedHour1 != -1) {
+                reminderTimes.add(new ReminderTime(selectedHour1, selectedMinute1));
+            }
+            if (selectedHour2 != -1) {
+                reminderTimes.add(new ReminderTime(selectedHour2, selectedMinute2));
+            }
+            if (selectedHour3 != -1) {
+                reminderTimes.add(new ReminderTime(selectedHour3, selectedMinute3));
+            }
 
-            ContentValues reminderValues = new ContentValues();
-            reminderValues.put(MedicineContract.ReminderEntry.COLUMN_USER_ID, userId);
-            reminderValues.put(MedicineContract.ReminderEntry.COLUMN_MEDICINE_ID, medicineId);
-            reminderValues.put(MedicineContract.ReminderEntry.COLUMN_REMINDER_TIME, reminderTime);
-            reminderValues.put(MedicineContract.ReminderEntry.COLUMN_REPEAT_TYPE, "daily");
-            reminderValues.put(MedicineContract.ReminderEntry.COLUMN_IS_ACTIVE, 1);
+            // Save all reminders
+            for (ReminderTime rt : reminderTimes) {
+                String reminderTime = rt.hour + ":" + (rt.minute < 10 ? "0" + rt.minute : rt.minute);
 
-            getContentResolver().insert(MedicineContract.ReminderEntry.CONTENT_URI, reminderValues);
-            Log.d(TAG, "Reminder saved for userId: " + userId + ", medicine ID: " + medicineId);
+                ContentValues reminderValues = new ContentValues();
+                reminderValues.put(MedicineContract.ReminderEntry.COLUMN_USER_ID, userId);
+                reminderValues.put(MedicineContract.ReminderEntry.COLUMN_MEDICINE_ID, medicineId);
+                reminderValues.put(MedicineContract.ReminderEntry.COLUMN_REMINDER_TIME, reminderTime);
+                reminderValues.put(MedicineContract.ReminderEntry.COLUMN_REPEAT_TYPE, "daily");
+                reminderValues.put(MedicineContract.ReminderEntry.COLUMN_IS_ACTIVE, 1);
 
-            // Sync to Firebase if available
-            if (syncManager != null) {
+                getContentResolver().insert(MedicineContract.ReminderEntry.CONTENT_URI, reminderValues);
+                Log.d(TAG, "Reminder saved: " + reminderTime);
+
+                // Schedule alarm for this reminder
+                scheduleAlarm(name, rt.hour, rt.minute);
+            }
+
+            // Sync to Firebase if available (sync first reminder only for backward compatibility)
+            if (syncManager != null && !reminderTimes.isEmpty()) {
                 try {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
                     String currentDate = sdf.format(new Date());
+                    ReminderTime firstReminder = reminderTimes.get(0);
+                    String firstReminderTime = firstReminder.hour + ":" + 
+                            (firstReminder.minute < 10 ? "0" + firstReminder.minute : firstReminder.minute);
+                    
                     Log.d(TAG, "Attempting Firebase sync for medicine: " + name);
                     syncManager.syncMedicineWithReminders(
                             String.valueOf(medicineId),
@@ -245,7 +293,7 @@ public class AddMedicineActivity extends AppCompatActivity {
                             "", // notes
                             currentDate,
                             "", // endDate
-                            reminderTime,
+                            firstReminderTime,
                             "daily"
                     );
                     Log.d(TAG, "Firebase sync initiated successfully");
@@ -257,48 +305,63 @@ public class AddMedicineActivity extends AppCompatActivity {
                 Log.d(TAG, "SyncManager is null - Firebase sync not available");
             }
 
-            Toast.makeText(this, "Medicine Saved Successfully", Toast.LENGTH_SHORT).show();
-
-            Calendar calendar = Calendar.getInstance();
-            calendar.set(Calendar.HOUR_OF_DAY, selectedHour);
-            calendar.set(Calendar.MINUTE, selectedMinute);
-            calendar.set(Calendar.SECOND, 0);
-            if (calendar.before(Calendar.getInstance())) {
-                calendar.add(Calendar.DAY_OF_MONTH, 1);
-            }
-
-            Intent intent = new Intent(this, MedicineReceiver.class);
-            intent.putExtra("medicine", name);
-
-            PendingIntent pendingIntent = PendingIntent.getBroadcast(
-                    this,
-                    (int) System.currentTimeMillis(),
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-            );
-
-            AlarmManager alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                if (!alarmManager.canScheduleExactAlarms()) {
-                    Toast.makeText(this,
-                            "Please allow exact alarms for reminders to work",
-                            Toast.LENGTH_LONG).show();
-                    startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM));
-                    return;
-                }
-            }
-
-            alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    calendar.getTimeInMillis(),
-                    pendingIntent
-            );
+            Toast.makeText(this, "Medicine & " + reminderTimes.size() + " reminder(s) saved!", 
+                    Toast.LENGTH_SHORT).show();
 
             finish();
         } catch (Exception e) {
             Log.e(TAG, "Error saving medicine: " + e.getMessage());
             Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void scheduleAlarm(String medicineName, int hour, int minute) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(Calendar.HOUR_OF_DAY, hour);
+        calendar.set(Calendar.MINUTE, minute);
+        calendar.set(Calendar.SECOND, 0);
+        if (calendar.before(Calendar.getInstance())) {
+            calendar.add(Calendar.DAY_OF_MONTH, 1);
+        }
+
+        Intent intent = new Intent(this, MedicineReceiver.class);
+        intent.putExtra("medicine", medicineName);
+
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                this,
+                (int) (System.currentTimeMillis() + hour * 100 + minute), // Unique ID
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        AlarmManager alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (!alarmManager.canScheduleExactAlarms()) {
+                Toast.makeText(this,
+                        "Please allow exact alarms for reminders to work",
+                        Toast.LENGTH_LONG).show();
+                startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM));
+                return;
+            }
+        }
+
+        alarmManager.setExactAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                calendar.getTimeInMillis(),
+                pendingIntent
+        );
+        Log.d(TAG, "Alarm scheduled for " + hour + ":" + minute);
+    }
+
+    // Helper class to store reminder times
+    private static class ReminderTime {
+        int hour;
+        int minute;
+        
+        ReminderTime(int hour, int minute) {
+            this.hour = hour;
+            this.minute = minute;
         }
     }
 }

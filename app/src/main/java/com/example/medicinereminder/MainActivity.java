@@ -11,8 +11,11 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -22,6 +25,7 @@ import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -32,13 +36,15 @@ import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 
+import java.io.File;
 import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity implements MedicineAdapter.OnMedicineTakenListener {
 
     Button btnAddMedicine;
     ListView listMedicines;
-    TextView tvEmpty;
+    TextView tvEmpty, tvMainProfileName;
+    ImageView ivMainProfilePhoto;
     Toolbar toolbar;
     View layoutRemoveHeader;
     android.widget.ImageView ivDropdownArrow;
@@ -81,6 +87,8 @@ public class MainActivity extends AppCompatActivity implements MedicineAdapter.O
             btnAddMedicine        = findViewById(R.id.btnAddMedicine);
             listMedicines         = findViewById(R.id.listMedicines);
             tvEmpty               = findViewById(R.id.tvEmpty);
+            tvMainProfileName     = findViewById(R.id.tvMainProfileName);
+            ivMainProfilePhoto    = findViewById(R.id.ivMainProfilePhoto);
             layoutRemoveHeader    = findViewById(R.id.layoutRemoveHeader);
             ivDropdownArrow       = findViewById(R.id.ivDropdownArrow);
             fragmentContainer     = findViewById(R.id.fragmentContainer);
@@ -91,6 +99,9 @@ public class MainActivity extends AppCompatActivity implements MedicineAdapter.O
             adapter = new MedicineAdapter(this, medicineList, this, userId);
             listMedicines.setAdapter(adapter);
 
+            // Load profile
+            loadProfile();
+
             btnAddMedicine.setOnClickListener(v ->
                     startActivity(new Intent(this, AddMedicineActivity.class)));
 
@@ -99,6 +110,36 @@ public class MainActivity extends AppCompatActivity implements MedicineAdapter.O
         } catch (Exception e) {
             Log.e("MainActivity", "Error in onCreate: " + e.getMessage());
             Toast.makeText(this, "Error loading main screen: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadMedicines();
+        loadProfile(); // Refresh profile when returning from settings
+    }
+
+    private void loadProfile() {
+        SharedPreferences prefs = getSharedPreferences("Settings", MODE_PRIVATE);
+        String fullName = prefs.getString("profile_name", "Patient Name");
+        String photoPath = prefs.getString("profile_photo", "");
+
+        // Load name
+        tvMainProfileName.setText(fullName);
+
+        // Load photo
+        if (!photoPath.isEmpty()) {
+            File photoFile = new File(photoPath);
+            if (photoFile.exists()) {
+                Bitmap bitmap = BitmapFactory.decodeFile(photoPath);
+                ivMainProfilePhoto.setImageBitmap(bitmap);
+                Log.d("MainActivity", "Profile photo loaded");
+            } else {
+                ivMainProfilePhoto.setImageResource(R.drawable.ic_person);
+            }
+        } else {
+            ivMainProfilePhoto.setImageResource(R.drawable.ic_person);
         }
     }
 
@@ -126,12 +167,6 @@ public class MainActivity extends AppCompatActivity implements MedicineAdapter.O
         }
         
         return super.onOptionsItemSelected(item);
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        loadMedicines();
     }
 
     // ---------------- Load Medicines ----------------
@@ -240,12 +275,24 @@ public class MainActivity extends AppCompatActivity implements MedicineAdapter.O
                     null
             );
 
-            if (cursor != null && cursor.moveToFirst()) {
+            // Fetch all reminder times
+            if (cursor != null) {
+                StringBuilder times = new StringBuilder();
                 int timeColIndex = cursor.getColumnIndex(MedicineContract.ReminderEntry.COLUMN_REMINDER_TIME);
-                if (timeColIndex >= 0 && !cursor.isNull(timeColIndex)) {
-                    reminderTime = cursor.getString(timeColIndex);
+                
+                while (cursor.moveToNext()) {
+                    if (timeColIndex >= 0 && !cursor.isNull(timeColIndex)) {
+                        if (times.length() > 0) {
+                            times.append(", ");
+                        }
+                        times.append(cursor.getString(timeColIndex));
+                    }
                 }
                 cursor.close();
+                
+                if (times.length() > 0) {
+                    reminderTime = times.toString();
+                }
             }
         } catch (Exception e) {
             Log.e("MainActivity", "Error fetching reminder time: " + e.getMessage());

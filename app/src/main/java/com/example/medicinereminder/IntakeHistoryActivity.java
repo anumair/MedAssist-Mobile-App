@@ -12,12 +12,17 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 
 public class IntakeHistoryActivity extends AppCompatActivity {
 
     private ListView listIntakeHistory;
     private TextView tvEmptyHistory;
+    private TextView tvTodayDate;
     private IntakeHistoryAdapter adapter;
     private ArrayList<IntakeHistory> historyList;
 
@@ -39,6 +44,10 @@ public class IntakeHistoryActivity extends AppCompatActivity {
         // Initialize views
         listIntakeHistory = findViewById(R.id.listIntakeHistory);
         tvEmptyHistory = findViewById(R.id.tvEmptyHistory);
+        tvTodayDate = findViewById(R.id.tvTodayDate);
+
+        // Set today's date and day
+        setTodayDate();
 
         // Initialize list and adapter
         historyList = new ArrayList<>();
@@ -47,6 +56,17 @@ public class IntakeHistoryActivity extends AppCompatActivity {
 
         // Load intake history
         loadIntakeHistory();
+    }
+
+    private void setTodayDate() {
+        try {
+            Calendar calendar = Calendar.getInstance();
+            SimpleDateFormat dateFormat = new SimpleDateFormat("EEEE, MMMM dd, yyyy", Locale.getDefault());
+            String todayDateStr = dateFormat.format(calendar.getTime());
+            tvTodayDate.setText(todayDateStr);
+        } catch (Exception e) {
+            Log.e("IntakeHistoryActivity", "Error setting date: " + e.getMessage());
+        }
     }
 
     @Override
@@ -65,7 +85,26 @@ public class IntakeHistoryActivity extends AppCompatActivity {
 
             Log.d("IntakeHistoryActivity", "Loading intake history for userId: " + userId);
 
-            // Query intake_history filtered by user_id
+            // Get today's date range (start and end of day)
+            Calendar startOfDay = Calendar.getInstance();
+            startOfDay.set(Calendar.HOUR_OF_DAY, 0);
+            startOfDay.set(Calendar.MINUTE, 0);
+            startOfDay.set(Calendar.SECOND, 0);
+            startOfDay.set(Calendar.MILLISECOND, 0);
+
+            Calendar endOfDay = Calendar.getInstance();
+            endOfDay.set(Calendar.HOUR_OF_DAY, 23);
+            endOfDay.set(Calendar.MINUTE, 59);
+            endOfDay.set(Calendar.SECOND, 59);
+            endOfDay.set(Calendar.MILLISECOND, 999);
+
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+            String startOfDayStr = sdf.format(startOfDay.getTime());
+            String endOfDayStr = sdf.format(endOfDay.getTime());
+
+            Log.d("IntakeHistoryActivity", "Filtering from: " + startOfDayStr + " to: " + endOfDayStr);
+
+            // Query intake_history filtered by user_id and today's date
             String[] projection = {
                     MedicineContract.IntakeHistoryEntry._ID,
                     MedicineContract.IntakeHistoryEntry.COLUMN_MEDICINE_ID,
@@ -73,11 +112,17 @@ public class IntakeHistoryActivity extends AppCompatActivity {
                     MedicineContract.IntakeHistoryEntry.COLUMN_STATUS
             };
 
+            // Filter by user_id and today's date range
+            String selection = MedicineContract.IntakeHistoryEntry.COLUMN_USER_ID + "=? AND " +
+                    MedicineContract.IntakeHistoryEntry.COLUMN_TAKEN_TIME + " >= ? AND " +
+                    MedicineContract.IntakeHistoryEntry.COLUMN_TAKEN_TIME + " <= ?";
+            String[] selectionArgs = {String.valueOf(userId), startOfDayStr, endOfDayStr};
+
             Cursor cursor = getContentResolver().query(
                     MedicineContract.IntakeHistoryEntry.CONTENT_URI,
                     projection,
-                    MedicineContract.IntakeHistoryEntry.COLUMN_USER_ID + "=?",
-                    new String[]{String.valueOf(userId)},
+                    selection,
+                    selectionArgs,
                     MedicineContract.IntakeHistoryEntry.COLUMN_TAKEN_TIME + " DESC"
             );
 
